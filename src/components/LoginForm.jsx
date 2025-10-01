@@ -1,42 +1,38 @@
 import { useState } from 'react';
-import { useFormValidation } from '../hooks/useFormValidation';
-import { validateLoginForm } from '../utils/validationRules';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { loginSchema } from '../schemas/validationSchema';
 import InputWithError from './InputWithError';
 import Checkbox from './Checkbox';
 
-/**
- * @returns {JSX.Element} Komponen form login
- */
-const LoginFormValidated = () => {
+const LoginForm = () => {
   const [rememberMe, setRememberMe] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  const initialValues = {
-    username: '',
-    password: ''
-  };
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+    reset
+  } = useForm({
+    resolver: yupResolver(loginSchema),
+    mode: 'onBlur',
+    defaultValues: {
+      username: '',
+      password: ''
+    }
+  });
 
-  const onSubmit = (values) => {
-    console.log('Form submitted successfully:', { ...values, rememberMe });
-    setSuccessMessage('Login berhasil! Selamat datang ' + values.username);
+  const onSubmit = async (data) => {
+    console.log('Form submitted:', { ...data, rememberMe });
+    setSuccessMessage(`Login berhasil! Selamat datang ${data.username}`);
     
     setTimeout(() => {
-      resetForm();
+      reset();
       setSuccessMessage('');
       setRememberMe(false);
     }, 2000);
   };
-
-  const {
-    values,
-    errors,
-    touched,
-    isSubmitting,
-    handleChange,
-    handleBlur,
-    handleSubmit,
-    resetForm
-  } = useFormValidation(initialValues, validateLoginForm);
 
   return (
     <div className="w-full max-w-md p-12 flex flex-col justify-center">
@@ -47,17 +43,14 @@ const LoginFormValidated = () => {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div>
         <InputWithError
           label="User Name"
           type="text"
           name="username"
           placeholder="username@gmail.com"
-          value={values.username}
-          onChange={handleChange}
-          onBlur={handleBlur}
+          register={register}
           error={errors.username}
-          touched={touched.username}
         />
 
         <InputWithError
@@ -65,11 +58,8 @@ const LoginFormValidated = () => {
           type="password"
           name="password"
           placeholder="••••••••"
-          value={values.password}
-          onChange={handleChange}
-          onBlur={handleBlur}
+          register={register}
           error={errors.password}
-          touched={touched.password}
         />
 
         <div className="flex items-center justify-between mb-6">
@@ -90,11 +80,12 @@ const LoginFormValidated = () => {
         <button
           type="submit"
           disabled={isSubmitting}
+          onClick={handleSubmit(onSubmit)}
           className="w-full bg-purple-600 text-white font-semibold py-3 rounded-lg hover:bg-purple-700 transition-colors shadow-lg shadow-purple-200 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSubmitting ? 'Loading...' : 'Login'}
         </button>
-      </form>
+      </div>
 
       {successMessage && (
         <div className="mt-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg text-center">
@@ -116,4 +107,4 @@ const LoginFormValidated = () => {
   );
 };
 
-export default LoginFormValidated;
+export default LoginForm;
